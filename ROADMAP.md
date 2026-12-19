@@ -1,6 +1,6 @@
 # ROADMAP: Stellar account fixtures
 
-Last updated: 2026-12-19T13:43Z (capture roots, synthetic manifest ledger and roadmap diagnostics)
+Last updated: 2026-12-19T18:03Z (task 2.83)
 
 A corpus of public Stellar account reads, their provenance, and the validator that keeps
 the provenance honest. Nothing here is a claim about whether an account is well
@@ -36,9 +36,9 @@ empty gap list is gate G2.
 |---|---|---|---|---|
 | 0 | Ground truth | 6 | 6 | 100% |
 | 1 | Repository wrapper | 10 | 10 | 100% |
-| 2 | Coverage | 80 | 82 | 98% |
+| 2 | Coverage | 81 | 83 | 98% |
 | 3 | Consumer contract | 6 | 7 | 86% |
-| **All phases** | **Readiness total** | **102** | **105** | **97%** |
+| **All phases** | **Readiness total** | **103** | **106** | **97%** |
 | Gates | G1 to G5 | 3 | 5 | 60% |
 <!-- PROGRESS:END -->
 
@@ -210,6 +210,7 @@ python3 scripts/roadmap_progress.py --check ROADMAP.md
 
 - [x] **2.81** Pin relative `validate.py --root` from a foreign working directory (#178) with an absolute script path and exact success output.
 - [x] **2.82** Make stale roadmap checks print only the actionable stderr line while preserving exit 1; current checks remain silent (#181).
+- [x] **2.83** Refuse a subdirectory inside a fixture in `validate_fixture`, naming it as `fixtures/<name>: unexpected directory: <dir>`. S. Deps: none. Done when: a subdirectory inside a fixture produces one problem naming it, `python3 validate.py` still exits 0 on the shipped corpus, and `tests/test_validate_nested_directory_refused.py` builds a fixture with a nested directory and fails before the change. **Issue:** #199. (done 2026-12-19 14:44: `validate_fixture` now reports every directory entry as `unexpected directory: <name>`, one problem each, in name order, without entering it, so a symlink to a directory is reported and not followed. `SCHEMA.md` section 1 says so. `tests/test_validate_nested_directory.py` pinned the opposite, that a nested directory is invisible; its two tests that asserted the blind spot now assert the new problem, on the reason that the schema allows exactly two files and a copied tree is the shape a careless `cp -r` leaves, and its two tests about a real extra file and a missing file are unchanged. The new suite pins the message, one problem per directory, nothing said about what is inside, a directory named like a required file not standing in for it, the symlink and loop cases, and the shipped corpus still clean; six of its eight cases fail on the old code.)
 
 ### Phase 3: Consumer contract
 
@@ -236,6 +237,7 @@ python3 scripts/roadmap_progress.py --check ROADMAP.md
 ## 7. Changelog
 
 | When | What | Tasks |
+| 2026-12-19 14:44 | Task 2.83 (closing #199): `validate_fixture` reports a subdirectory inside a fixture as `fixtures/<name>: unexpected directory: <dir>`, one problem per directory and never entering it, so the schema's two-file rule covers a copied tree as well as a third file; `SCHEMA.md` section 1 says so, `tests/test_validate_nested_directory.py` is turned round with its reason, and `tests/test_validate_nested_directory_refused.py` pins the message. README metrics and test badge data were regenerated for the added cases. | 2.81 |
 | 2026-12-17 16:40 | Tasks 2.57 to 2.60 (closing #221, #222, #223, #224): pin `READINESS_MAX`, `SUM_ROW`, `Count` and `Count.row` boundary behaviour in `scripts/roadmap_progress.py` with focused unit tests, and regenerate README metrics and badge data. | 2.57, 2.58, 2.59, 2.60 |
 | 2026-12-17 01:16 | Task 2.56 (closing #211): `scripts/roadmap_progress.py` refuses a path that is a directory or does not exist with one stderr line naming the path and exit 2, following the convention `validate.py` already uses, instead of letting an `IsADirectoryError` or `FileNotFoundError` traceback escape. The default path and the exit 1 stale-table path are unchanged. `tests/test_roadmap_progress_bad_path.py` drives both cases as subprocesses. README metrics and badge data were regenerated for the added cases. | 2.56 |
 | 2026-12-16 19:06 | Tasks 2.52 to 2.55 (closing #263, #265, #266, #270): pin `toml_escape`, `capture`, `capture.main` and `manifest.main` boundaries in focused tests. | 2.52, 2.53, 2.54, 2.55 |
